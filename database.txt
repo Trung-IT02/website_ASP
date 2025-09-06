@@ -1,0 +1,151 @@
+create database KETTHUMON_ASPX
+use [KETTHUMON_ASPX]
+
+
+
+-- Bảng cây thuốc (THUOC)
+CREATE TABLE THUOC (
+    Macaythuoc INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    Tencaythuoc NVARCHAR(100) NOT NULL,
+    Tenkhoahoc NVARCHAR(100),
+    Lieudung NVARCHAR(500),    --sửa thành Liều dùng
+    Congdung NVARCHAR(1200),   
+    Bophandung NVARCHAR(200), -- Bộ phận dùng
+    Ngaythem DATETIME,             -- Ngày thêm cây thuốc vào hệ thống
+    Images Nvarchar(100),                      -- Đường dẫn đến hình ảnh (nếu có),
+    
+);
+
+-- Bảng bài viết và tài liệu tham khảo (BAIVIET)
+CREATE TABLE BAIVIET (
+    Mabaiviet INT IDENTITY(1,1) NOT NULL PRIMARY KEY,  -- Mã bài viết duy nhất
+    Tenbaiviet NVARCHAR(200) NOT NULL,  -- Tên bài viết
+    Noidung NVARCHAR(1000),              -- Nội dung bài viết
+    Ngaydang DATETIME,                  -- Ngày đăng bài viết
+	Images nvarchar(100),
+    Matk INT NOT NULL,                  -- Mã tài khoản (khóa ngoại tham chiếu bảng TAIKHOAN)
+	Macaythuoc INT NOT NULL,
+    FOREIGN KEY (Matk) REFERENCES TAIKHOAN(Matk),  -- Liên kết với bảng TAIKHOAN
+	FOREIGN KEY (Macaythuoc) REFERENCES THUOC(Macaythuoc)
+
+);
+
+
+
+CREATE TABLE TAIKHOAN (
+    Matk INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
+    Username NVARCHAR(50) NOT NULL UNIQUE,
+    Password NVARCHAR(50) NOT NULL,
+    Role NVARCHAR(20) NOT NULL,  -- Ví dụ: "admin", "user"
+    CreatedDate DATETIME NOT NULL DEFAULT GETDATE(),
+    LastLogin DATETIME
+	
+);
+
+CREATE TABLE BinhLuan (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Noidung NVARCHAR(MAX) NOT NULL,
+    Thoigian DATETIME NOT NULL DEFAULT GETDATE(),
+    Username NVARCHAR(100) NOT NULL
+);
+
+
+
+
+Drop table THUOC
+Drop table BAIVIET
+
+Drop table TAIKHOAN
+
+
+SELECT *FROM THUOC
+SELECT *FROM  BAIVIET
+SELECT *FROM CONGDUNG
+SELECT *FROM HDSD
+SELECT *FROM TAIKHOAN
+SELECT *FROM PHANLOAI
+
+
+-- Chèn dữ liệu vào bảng THUOC với bộ phận dùng có thể là một hoặc nhiều giá trị (Thân rễ, Lá, Toàn thân)
+INSERT INTO THUOC (Tencaythuoc, Tenkhoahoc, Lieudung, Congdung, Bophandung, Ngaythem, Images) VALUES (N'Bạch hoa xà thiệt thảo', 'Hedyotis diffusa Willd', N'Ngày dùng 15 - 60g (khô) ,sắc uống. Dùng ngoài, giã nát đắp tại chỗ.', N'Thanh nhiệt giải độc, lợi niệu thông lâm, tiêu ung tán kết. Chữa phế nhiệt, hen suyễn, viêm họng, viêm Amydal, viêm đường tiết niệu, viêm đại tràng (trường ung). Dùng ngoài chữa vết thương, rắn cắn, côn trùng đốt.', N'Toàn cây', '2025-08-04', 'bachhoaxa.jpg');
+INSERT INTO THUOC (Tencaythuoc, Tenkhoahoc, Lieudung, Congdung, Bophandung, Ngaythem, Images) VALUES (N'Cây cối xay', 'Abutilon indicum (L.) Sweet', N'Ngày dùng 8 - 12g (dạng khô), 20 - 40g (cây tươi), sắc uống', N'Giải biểu nhiệt, hoạt huyết, tiêu thũng. Chữa cảm sốt do phong nhiệt, đau đầu, tai ù, tai điếc, sốt vàng da, bí tiểu tiện, phù thũng, lở ngứa, dị ứng.', N'Toàn cây', '2025-08-04', 'coixay.jpg');
+INSERT INTO THUOC (Tencaythuoc, Tenkhoahoc, Lieudung, Congdung, Bophandung, Ngaythem, Images) VALUES (N'Cỏ xước', 'Achyranthes aspera L', N'Ngày dùng 6 - 15g; 12 - 40g, sắc uống', N'Hoạt huyết khứ ứ, bổ can thận mạnh gân xương. Chủ trị: Phong thấp, đau lưng, đau nhức xương khớp, chân tay co quắp, kinh nguyệt không đều, bế kinh đau bụng, bí tiểu', N' Toàn cây, chủ yếu là rễ', '2025-08-04', 'coxuoc.jpg');
+INSERT INTO THUOC (Tencaythuoc, Tenkhoahoc, Lieudung, Congdung, Bophandung, Ngaythem, Images) VALUES (N'Địa liền', 'Kaempferia galanga L', N'Ngày dùng 4 - 8g, sắc uống. Dùng ngoài ngâm rượu để xoa bóp.', N'Ôn trung, tán hàn, trừ thấp, tiêu thực. Chữa ngực bụng lạnh đau, tiêu chảy, ăn uống khó tiêu, đau dạ dày, nôn mửa, đau nhức xương khớp.', N'Thân rễ (Rhizoma Kaempferiae) thái lát, phơi sấy khô, lá',N'2025-08-04', N'dialien.jpg');
+INSERT INTO THUOC (Tencaythuoc, Tenkhoahoc, Lieudung, Congdung, Bophandung, Ngaythem, Images) VALUES (N'Đơn lá đỏ', 'Excoecaria cochinchinensis Lour', N'Ngày dùng 6 - 12g .Sắc uống ', N'Thanh nhiệt giải độc, hoạt huyết, giảm đau, lợi tiểu. Chữa cảm sốt, đau nhức xương khớp, kinh nguyệt không đều, áp xe vú, dị ứng, mụn nhọt, lở ngứa, ỉa chảy lâu ngày.', N'Rễ, vỏ thân, lá.', N'2025-08-04', N'donlado.jpg');
+INSERT INTO THUOC (Tencaythuoc, Tenkhoahoc, Lieudung, Congdung, Bophandung, Ngaythem, Images) VALUES (N'Xạ can', 'Belamcanda chinensis (L.) DC', N'Ngày dùng 3 - 6g (dạng khô), sắc uống; 10 - 20g (thân rễ tươi) tươi rửa sạch, nhúng qua nước sôi, giã nát cho vài hạt muối, vắt lấy nước ngậm và nuốt dần, bã hơ nóng đắp vào cổ.', N'Thanh nhiệt giải độc, hóa đàm bình suyễn. Chữa viêm họng, viêm amydal có mủ, ho nhiều đờm, khản tiếng, viêm tắc tuyến vú, tắc tia sữa.', N'Thân vễ (củ) có đốt ngẩn màu vàng nhạt hoặc vàng nâu, ruột trắng, thơm, cứng', '2025-08-04', 'xacan.jpg');
+INSERT INTO THUOC (Tencaythuoc, Tenkhoahoc, Lieudung, Congdung, Bophandung, Ngaythem, Images) VALUES (N'Cây dừa cạn', 'Catharanthus roseus (L.) G. Don', N'Ngày dùng 8 - 12g, sắc uống', N'Hoạt huyết, bình can, tiêu thũng, giải độc, an thần. Chữa tăng huyết áp, kinh nguyệt không đều, lỵ, bí tiểu.', N'Thân, lá, rễ', '2025-08-04', 'duacan.jpg');
+INSERT INTO THUOC (Tencaythuoc, Tenkhoahoc, Lieudung, Congdung, Bophandung, Ngaythem, Images) VALUES (N'Ngũ gia bì chân chim', 'Schefflera heptaphylla (L.) Frodin', N'Có thể dùng dược liệu ở dạng thuốc sắc, ngâm rượu,… Mỗi ngày dùng từ 10 – 20g.', N'Theo y học hiện đại: Được chứng minh có khả năng chống mệt mỏi tốt hơn nhân sâm. Cây sâm nam làm tăng sức chịu đựng của cơ thể đối với tình trạng nhiệt độ cao và thiếu oxy. Thảo dược còn có tác dụng giải độc, chống phóng xạ, điều hòa hồng cầu, bạch cầu và huyết áp. Điều tiết sự cân bằng giữa 2 quá trình hưng phấn và ức chế ở trung khu thần kinh, do đó có tác dụng an thần rõ rệt. Theo Đông y: Tác dụng minh mục, ích tinh, thất thương, tằn trí nhớ, mạnh gân xương và bổ trung. Tác dụng trừ thấp, tiêu thủy, ích tinh, dưỡng thận, trừ phong và hóa đờm. Hạ khí bổ ngũ lao, tiêu phù và trừ phong thấp. Cải thiện yếu sinh lý do suy nhược cơ thể và do thận hư yếu', N'Vỏ của thân và rễ được dùng để làm thuốc. Ngoài ra lá của cây cũng được dùng để chữa sưng đau.', '2025-08-04', 'chanchim.jpg');
+INSERT INTO THUOC (Tencaythuoc, Tenkhoahoc, Lieudung, Congdung, Bophandung, Ngaythem, Images) VALUES (N'Cỏ Mần trầu (1)', 'Eleusine indica (L.) Gaertn', N'Ngày dùng 12 - 16g (khô), 80 - 120g (cây tươi), đun sôi trong 15-20 phút, để nguội chắt lấy nước uống.', N'Lương huyết, thanh nhiệt, hạ sốt, giải độc, làm mát gan, làm ra mồ hôi, lợi tiểu. Chữa cảm nắng, sốt nóng, cao huyết áp, viêm gan hoàng đảm, dị ứng mẩn ngứa, đái khó, nước tiểu đỏ.', N'Cả cây', '2025-08-04', 'comantrau.jpg');
+INSERT INTO THUOC (Tencaythuoc, Tenkhoahoc, Lieudung, Congdung, Bophandung, Ngaythem, Images) VALUES (N'Vú sữa đất ( cỏ sữa lá nhỏ )', 'Euphorbia thymifolia L', N'Người lớn: ngày dùng 40 - 100g; trẻ em: ngày dùng 10 - 20g, sắc uống, dùng 5 -7 ngày.', N'Cầm máu, giảm đau, tiêu độc, chỉ lỵ, thông sữa, lợi tiểu. Chữa lỵ trực khuẩn và lỵ amip nhất là cho trẻ em, chữa mụn nhọt, phụ nữ băng huyết, phụ nữ sau đẻ ít sữa hoặc tắc tia sữa.', N'Cả cây', '2025-08-04', 'vusuadat.jpg');
+INSERT INTO THUOC (Tencaythuoc, Tenkhoahoc, Lieudung, Congdung, Bophandung, Ngaythem, Images) VALUES (N'Dành dành', 'Gardenia jasminoides J. Ellis', N'Ngày dùng 6 - 12g, sắc uống', N'Thanh nhiệt trừ phiền, lợi tiểu, lương huyết, chỉ huyết. Chữa sốt cao, người bồn chồn khó ngủ, vàng da, tiểu tiện khó, tiểu tiện ra máu, chảy máu cam. Nôn ra máu, dùng ngoài trị sưng đau do sang chấn.', N'Quả đã phơi khô.', '2025-08-04', 'danhdanh.jpg');
+INSERT INTO THUOC (Tencaythuoc, Tenkhoahoc, Lieudung, Congdung, Bophandung, Ngaythem, Images) VALUES (N'Cây ổi', N'Psidium guajava L', N'Dùng quả xanh nhai, nuốt nước nhả bã, ngày dùng 15 - 20g búp non hay lá non, sắc uống.', N'Sáp trường, chỉ tả. Chữa tiêu chảy.', N'Lá, quả', '2025-08-04', 'cayoi.jpg');
+INSERT INTO THUOC (Tencaythuoc, Tenkhoahoc, Lieudung, Congdung, Bophandung, Ngaythem, Images) VALUES (N'Đinh lăng', 'Polyscias fruticosa (L.) Harms', N'Rễ: Ngày dùng 3 - 6g, hãm, hoặc đun sôi trong 15 phút, chia 2 - 3 lần uống; Lá tươi: ngày dùng 30 - 50g, giã đắp; Thân, cành: ngày dùng 30 - 50g, sắc uống.', N'Bổ khí, tiêu thực, lợi sữa, tiêu viêm, giải độc. Rễ Đinh lăng chữa suy nhược cơ thể, gầy yếu, mệt mỏi, ngủ ít, tiêu hóa kém, phụ nữ sau đẻ ít sữa. Lá chữa cảm sốt, mụn nhọt, giã đắp sưng tấy, sưng vú. Thân, cành chữa thấp khớp, đau lưng.', N'Rễ, thân, cành, lá.', '2025-08-04', 'dinhlang.jpg');
+INSERT INTO THUOC (Tencaythuoc, Tenkhoahoc, Lieudung, Congdung, Bophandung, Ngaythem, Images) VALUES (N'Gừng', 'Zingiber officinale Rosc', N'Gừng tươi, Bào khương: Ngày dùng 4 - 8g, sắc uống; Gừng khô và Tiêu khương: Ngày dùng 4 - 20g, dùng dạng thuốc sắc hoặc hoàn tán; Thán khương: Ngày dùng 4 - 8g, sắc uống.', N'Gừng khô (Can khương) Ôn trung, trục hàn, hồi dương, thông mạch. Gừng tươi chữa cảm mạo phong hàn, nhức đầu, ngạt mũi, ho có đờm, nôn mửa, bụng đầy trướng, kích thích tiêu hóa, sát trùng, hành thủy, giải độc ngứa do bán hạ, cua, cá. Bào khương chữa đau bụng, lạnh bụng, đi ngoài. Gừng khô và tiêu khương (gừng nướng) chữa đau bụng do lạnh, bụng đầy trướng không tiêu, thổ tả, chân tay giá lạnh, mạch nhỏ, đàm ẩm, ho suyễn và thấp khớp. Thán khương thường dùng chỉ huyết.', N'Thân rễ (củ)', '2025-08-04', 'gung.jpg');
+
+INSERT INTO THUOC (Tencaythuoc, Tenkhoahoc, Lieudung, Congdung, Bophandung, Ngaythem, Images) VALUES (N'Húng chanh (rau tần)', 'Plectranthus amboinicus (Lour.) Spreng', N'Húng chanh có thể dùng dưới dạng giã đắp, thuốc xông hoặc vắt lấy nước uống. Tùy thuộc vào tình trạng và nguyên nhân gây bệnh mà liều dùng thường khác nhau. Húng chanh thường dùng tươi với liều lượng sử dụng tối thiểu một ngày là từ 10 – 16 gram.', N'Ổn phế, trừ đàm, tân ôn giải biểu, giải độc. Chữa cảm cúm, sốt nóng về chiều, chữa ho, viêm họng, khản tiếng, chữa thổ huyết, chảy máu cam, táo bón. Dùng ngoài giã đắp lên những vết do rết và bọ cạp cắn.', N'Lá tươi hoặc dùng phần trên mặt đất cất lấy tinh dầu', '2025-08-04', 'hungchanh.jpg');
+INSERT INTO THUOC (Tencaythuoc, Tenkhoahoc, Lieudung, Congdung, Bophandung, Ngaythem, Images) VALUES (N'Ngải cứu', 'Artemisia vulgaris L', N'Ngày dùng: 6 - 12g, sắc hoặc hãm uống. Ngoài ra, còn dùng làm ngải nhung để làm thuốc cứu.', N'Chỉ huyết, trừ hàn thấp, điều kinh, an thai. Chữa phong thấp, kinh nguyệt không đều, băng kinh, rong huyết, khí hư, bạch đới.', N' Bộ phận trên mặt đất', '2025-08-04', 'ngaicuu.jpg');
+INSERT INTO THUOC (Tencaythuoc, Tenkhoahoc, Lieudung, Congdung, Bophandung, Ngaythem, Images) VALUES (N'Sả (1)', 'Cymbopogon spp', N'Ngày dùng: 6 - 9g (rễ), dạng hãm, sắc', N'Phát hãn, lợi tiểu, hạ khí, tiêu đờm. Chữa cảm sốt, đau bụng, đầy hơi, trướng bụng, nôn mửa, ho nhiều đờm.', N'Thân rễ và lá', '2025-08-04','sa.jpg');
+
+INSERT INTO THUOC (Tencaythuoc, Tenkhoahoc, Lieudung, Congdung, Bophandung, Ngaythem, Images) VALUES (N'Trắc Bách Diệp', 'Platycladus oreintalis (L.) Franco', N'Ngày dùng 6 - 12g (lá), Bá tử nhân ngày dùng 4 - 12g. Trắc bách diệp sao cháy ngày dùng 10 - 20g, sắc uống.', N'Lá sao cháy có tác dụng lương huyết, cầm máu, trừ thấp nhiệt. Chữa ho ra máu, đại tiểu tiện ra máu, chảy máu cam, rong kinh, rong huyết. Hạt trắc bách diệp (Bá tử nhân) có tác dụng bổ tâm, định thần, chỉ hãn, nhuận táo, thông tiện. Chữa hồi hộp, mất ngủ, hay quên, người yếu âm hư.', N'Lá, nhân hạt (bá tử nhân)', '2025-08-04', 'tracbachdiep.jpg');
+
+INSERT INTO THUOC (Tencaythuoc, Tenkhoahoc, Lieudung, Congdung, Bophandung, Ngaythem, Images) VALUES (N'Trinh nữ hoàng cung', 'Crinum latifolium L', N' Ngày dùng 3 - 5g, sao vàng, sắc uống.', N'Tiêu ung, bài nùng. Hỗ trợ chữa ung thư vú, ung thư cổ tử cung, ung thư tuyến tiền liệt.', N'Lá', '2025-08-04', 'trinhnuhoangcung.jpg');
+INSERT INTO THUOC (Tencaythuoc, Tenkhoahoc, Lieudung, Congdung, Bophandung, Ngaythem, Images) VALUES (N'É tía ( hương nhu tía )', 'Ocimum tenuiflorum L', N'Ngày dùng: 6 - 12g, sắc hoặc hãm uống. Có thể dùng Hương nhu trắng để thay thế.', 'Phát hãn, thanh thử, tán thấp, hành thủy, giảm đau. Chữa sốt cao, say nắng, nhức đầu, đau bụng, đi ngoài, nôn mửa, phù thũng.', N'Bộ phận trên mặt đất', '2025-08-04', '/etia.jpg');
+
+
+INSERT INTO TAIKHOAN (Username, Password, Role )
+VALUES
+(N'admin1', N'123', N'admin'),
+(N'user1', N'123', N'user'),
+(N'admin2', N'123', N'admin'),
+(N'user2', N'123', N'user'),
+(N'admin3', N'123', N'admin'),
+(N'user3', N'123', N'user'),
+(N'admin4', N'123', N'admin'),
+(N'user4', N'123', N'user'),
+(N'admin5', N'123', N'admin'),
+(N'user5', N'123', N'user'),
+(N'admin6', N'123', N'admin');
+
+
+
+INSERT INTO BAIVIET (Tenbaiviet, Noidung, Ngaydang, Images, Matk, Macaythuoc)
+VALUES
+(N'Bạch hoa xà thiệt thảo - Thảo dược giải độc', 
+ N'Bạch hoa xà thiệt thảo giúp thanh nhiệt giải độc, lợi niệu và tiêu ung. Thường dùng trị các bệnh viêm họng, viêm đại tràng và rắn cắn.',
+ GETDATE(), 'bachhoaxa.jpg', 1, 1),
+
+(N'Cây cối xay - Vị thuốc dân gian trị cảm sốt', 
+ N'Cây cối xay giúp giải nhiệt, chữa sốt vàng da, tai ù, lở ngứa và dị ứng.', 
+ GETDATE(), 'coixay.jpg', 1, 2),
+
+(N'Cỏ xước - Bổ can thận, mạnh gân cốt', 
+ N'Cỏ xước được dùng nhiều trong điều trị phong thấp, đau nhức xương khớp, và điều hòa kinh nguyệt.', 
+ GETDATE(), 'coxuoc.jpg', 1, 3),
+
+(N'Địa liền - Giảm đau, trị đau dạ dày', 
+ N'Địa liền có công dụng ôn trung, tiêu thực, dùng ngâm rượu xoa bóp hoặc sắc uống.', 
+ GETDATE(), 'dialien.jpg', 1, 4),
+
+(N'Đơn lá đỏ - Thảo dược giải nhiệt, lợi tiểu', 
+ N'Dùng trong các trường hợp cảm sốt, kinh nguyệt không đều, dị ứng, mụn nhọt.', 
+ GETDATE(), 'donlado.jpg', 1, 5),
+
+(N'Xạ can - Trị viêm họng, thanh nhiệt', 
+ N'Xạ can có công dụng thanh nhiệt, tiêu viêm, dùng cả trong và ngoài.', 
+ GETDATE(), 'xacan.jpg', 1, 6),
+
+(N'Cây dừa cạn - Chữa huyết áp cao, an thần', 
+ N'Cây dừa cạn có tác dụng hoạt huyết, giải độc, giúp điều hòa huyết áp và an thần.', 
+ GETDATE(), 'duacan.jpg', 1, 7),
+
+(N'Cây ổi - Chữa tiêu chảy hiệu quả', 
+ N'Ổi là vị thuốc dân gian chữa tiêu chảy bằng lá non hoặc quả xanh, dễ tìm và hiệu quả.', 
+ GETDATE(), 'cayoi.jpg', 1, 14),
+
+(N'Gừng - Gia vị kiêm dược liệu đa năng', 
+ N'Gừng trị cảm, nôn mửa, tiêu hóa kém, và còn dùng trong nhiều bài thuốc đông y.', 
+ GETDATE(), 'gung.jpg', 1, 15),
+
+(N'Ngải cứu - Điều hòa kinh nguyệt', 
+ N'Ngải cứu giúp chữa kinh nguyệt không đều, an thai, băng huyết và phong thấp.', 
+ GETDATE(), 'ngaicuu.jpg', 1, 17);
